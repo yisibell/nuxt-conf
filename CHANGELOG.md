@@ -1,6 +1,19 @@
 # Changelog
 
 
+## v3.2.2
+
+[compare changes](https://github.com/yisibell/nuxt-conf/compare/v3.2.1...v3.2.2)
+
+### 🏡 Chore
+
+- Update readme ([b37eb3e](https://github.com/yisibell/nuxt-conf/commit/b37eb3e))
+- Add defaults params for `loadVersionFile` func ([0630344](https://github.com/yisibell/nuxt-conf/commit/0630344))
+
+### ❤️ Contributors
+
+- Wenqing <wenqing@kerrylan.com>
+
 ## v3.2.1
 
 [compare changes](https://github.com/yisibell/nuxt-conf/compare/v3.2.0...v3.2.1)

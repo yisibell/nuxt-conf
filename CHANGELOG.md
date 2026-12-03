@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v3.2.1
+
+[compare changes](https://github.com/yisibell/nuxt-conf/compare/v3.2.0...v3.2.1)
+
+### 🏡 Chore
+
+- Up `object-transform-pool` to v1.2 ([b6eabbc](https://github.com/yisibell/nuxt-conf/commit/b6eabbc))
+
+### ❤️ Contributors
+
+- Wenqing <wenqing@kerrylan.com>
+
 ## v3.2.0
 
 [compare changes](https://github.com/yisibell/nuxt-conf/compare/v3.1.0...v3.2.0)

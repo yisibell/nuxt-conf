@@ -1,3 +1,15 @@
+
+<p align="center">
+  <a href="https://www.npmjs.org/package/nuxt-conf">
+    <img src="https://img.shields.io/npm/v/nuxt-conf.svg">
+  </a>
+  <a href="https://npmcharts.com/compare/nuxt-conf?minimal=true">
+    <img src="https://img.shields.io/npm/dm/nuxt-conf.svg">
+  </a>
+  <br>
+</p>
+
+
 # nuxt-conf
 
 A Nuxt module for loading environment-specific TypeScript configuration and connecting it to Nuxt's configuration system.
@@ -300,7 +312,7 @@ export default defineNuxtConfig({
 
 The upload directory defaults to Nitro's `output.publicDir` (normally `.output/public`). Set `outputDir` only when a project uses a custom output directory. A Nuxt Loading indicator is shown while the S3 upload is running and is replaced by a success or failure message when it finishes.
 
-S3 uploads use `object-transform-pool` and require Node.js 22 or later. `upload.concurrency` defaults to `10`. Set it to `1` to process files sequentially. The build waits for the entire upload pipeline and fails if any upload fails.
+S3 uploads use `nuxt-conf` and require Node.js 22 or later. `upload.concurrency` defaults to `10`. Set it to `1` to process files sequentially. The build waits for the entire upload pipeline and fails if any upload fails.
 
 The reporter prints all upload states by default. Use `reporter.states` to select specific states, or set `reporter: false` to disable per-file output while keeping the overall upload Loading indicator.
 

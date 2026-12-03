@@ -181,13 +181,15 @@ The generated version file can also be loaded through the public API. The functi
 ~~~ts
 import { loadVersionFile } from 'nuxt-conf/version'
 
-const versionFile = loadVersionFile('version.json', {
-  rootDir: process.cwd(),
-})
+const versionFile = loadVersionFile()
 
 versionFile.version
 versionFile.sentryRelease
 ~~~
+
+By default, `loadVersionFile()` reads `version.json` from `process.cwd()`.
+Pass a file name as the first argument, or pass `undefined` and `{ rootDir }`
+to use the default file name from another directory.
 
 To read only the stored `config` object, use `loadConfigSnapshot`. It returns `{}` if the version file cannot be read or parsed, or if it does not contain a valid `version` and `config` object.
 
@@ -196,9 +198,7 @@ Pass the expected config type as a generic argument to get typed fields. The res
 ~~~ts
 import { loadConfigSnapshot } from 'nuxt-conf/version'
 
-const config = loadConfigSnapshot<{ enumKey: 'foo' | 'bar' }>('version.json', {
-  rootDir: process.cwd(),
-})
+const config = loadConfigSnapshot<{ enumKey: 'foo' | 'bar' }>()
 ~~~
 
 To read only `sentryRelease`, use `loadSentryRelease`. It returns `undefined` if the version file cannot be loaded or the field is missing or is not a string.
@@ -206,10 +206,10 @@ To read only `sentryRelease`, use `loadSentryRelease`. It returns `undefined` if
 ~~~ts
 import { loadSentryRelease } from 'nuxt-conf/version'
 
-const sentryRelease = loadSentryRelease('version.json', {
-  rootDir: process.cwd(),
-})
+const sentryRelease = loadSentryRelease()
 ~~~
+
+Both helpers use the same optional arguments and defaults as `loadVersionFile`.
 
 Customize or disable the version file:
 

@@ -1,7 +1,7 @@
 import { mkdtempSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadConfigSnapshot, loadSentryRelease } from '../src/runtime/version'
 
 const fileName = 'version.json'
@@ -14,6 +14,21 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(join(rootDir, fileName), { force: true })
   rmdirSync(rootDir)
+})
+
+it('loads both values from the working directory when no arguments are passed', () => {
+  const config = { enumKey: 'bar' }
+  const sentryRelease = 'example@1.2.3'
+  writeFileSync(join(rootDir, fileName), JSON.stringify({ version: 'test-version', config, sentryRelease }))
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(rootDir)
+
+  try {
+    expect(loadConfigSnapshot()).toStrictEqual(config)
+    expect(loadSentryRelease()).toBe(sentryRelease)
+  }
+  finally {
+    cwd.mockRestore()
+  }
 })
 
 describe('loadConfigSnapshot', () => {

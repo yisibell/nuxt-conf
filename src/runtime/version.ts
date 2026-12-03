@@ -9,21 +9,22 @@ export interface NuxtConfVersionFile {
 
 /** Options for resolving a version file relative to a project root. */
 export interface LoadVersionFileOptions {
-  rootDir: string
+  /** Project root directory. Defaults to the current working directory. */
+  rootDir?: string
 }
 
 /**
  * Loads and parses a generated version file.
  *
- * @param versionFileName Version file path relative to `rootDir`.
+ * @param versionFileName Version file path relative to `rootDir`. Defaults to `version.json`.
  * @param options Resolution options.
- * @param options.rootDir Project root directory.
+ * @param options.rootDir Project root directory. Defaults to `process.cwd()`.
  * @returns The complete parsed version file object.
  * @throws If the file does not exist or does not contain a string `version`.
  */
 export const loadVersionFile = (
-  versionFileName: string,
-  { rootDir }: LoadVersionFileOptions,
+  versionFileName = 'version.json',
+  { rootDir = process.cwd() }: LoadVersionFileOptions = {},
 ): NuxtConfVersionFile => {
   const versionPath = resolve(rootDir, versionFileName)
 
@@ -44,14 +45,14 @@ export const loadVersionFile = (
  * Reads the `config` snapshot from a generated version file.
  *
  * @typeParam T Expected config shape. Its fields are not validated at runtime.
- * @param versionFileName Version file path relative to `rootDir`.
+ * @param versionFileName Version file path relative to `rootDir`. Defaults to `version.json`.
  * @param options Resolution options.
- * @param options.rootDir Project root directory.
+ * @param options.rootDir Project root directory. Defaults to `process.cwd()`.
  * @returns The stored config object, or an empty object if it cannot be loaded.
  */
 export const loadConfigSnapshot = <T extends object = Record<string, unknown>>(
-  versionFileName: string,
-  options: LoadVersionFileOptions,
+  versionFileName?: string,
+  options?: LoadVersionFileOptions,
 ): Partial<T> => {
   try {
     const { config } = loadVersionFile(versionFileName, options)
@@ -70,14 +71,14 @@ export const loadConfigSnapshot = <T extends object = Record<string, unknown>>(
 /**
  * Reads the `sentryRelease` value from a generated version file.
  *
- * @param versionFileName Version file path relative to `rootDir`.
+ * @param versionFileName Version file path relative to `rootDir`. Defaults to `version.json`.
  * @param options Resolution options.
- * @param options.rootDir Project root directory.
+ * @param options.rootDir Project root directory. Defaults to `process.cwd()`.
  * @returns The stored release string, or `undefined` if it cannot be loaded.
  */
 export const loadSentryRelease = (
-  versionFileName: string,
-  options: LoadVersionFileOptions,
+  versionFileName?: string,
+  options?: LoadVersionFileOptions,
 ): string | undefined => {
   try {
     const { sentryRelease } = loadVersionFile(versionFileName, options)

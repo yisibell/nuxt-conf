@@ -6,6 +6,26 @@ export interface S3UploadReporterOptions {
   states?: S3UploadState[]
 }
 
+interface S3UploadSummary {
+  region: string
+  bucket: string
+  /** S3 URI of the destination bucket and optional key prefix. */
+  destination: string
+  concurrency: number
+  /** Files completed by the pipeline, including simulated or skipped files. */
+  filesProcessed: number
+  /** Elapsed upload time in milliseconds. */
+  duration: number
+  /** Elapsed upload time formatted like `02m30s`, rounded down to whole seconds. */
+  durationFormatted: string
+}
+
+/** Result of an attempted S3 upload. */
+export type S3UploadResult = S3UploadSummary & (
+  | { status: 'success' }
+  | { status: 'failed', error: unknown }
+)
+
 /** Direct S3 upload settings for a local directory. */
 export interface S3UploadOptions {
   /** Local directory to upload. Paths are relative to the current working directory. */
@@ -22,13 +42,15 @@ export interface S3UploadOptions {
   }
   /** Optional prefix before each file's relative S3 key. */
   keyPrefix?: string
+  /** File globs relative to sourceDir. Defaults to all files except source maps. */
+  glob?: string | string[]
   /** Maximum number of files processed at once. Must be a positive integer. Defaults to 10. */
   concurrency?: number
   /** Configure per-file upload state output. Set to false to disable it. */
   reporter?: false | S3UploadReporterOptions
   /** Arguments passed to gulp-awspublish's publisher.publish(headers, options). */
   publish?: {
-    /** Additional S3 object headers applied to every uploaded file. */
+    /** Additional S3 object headers passed to gulp-awspublish. */
     headers?: Record<string, string>
     /** Controls how files are compared and written to S3. */
     options?: {

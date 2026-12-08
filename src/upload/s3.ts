@@ -1,3 +1,4 @@
+import { logger } from '@nuxt/kit'
 import { uploadToS3 } from '../runtime/upload/s3'
 import type { NuxtConfUploadOptions } from '../types'
 
@@ -17,13 +18,14 @@ export async function uploadBuildOutputToS3({
   outputDir,
   versionFileName,
 }: UploadBuildContext): Promise<void> {
-  await uploadToS3({
+  const result = await uploadToS3({
     rootDir,
     environment,
     sourceDir: outputDir,
     configFile: upload.configFile,
     versionFileName,
     keyPrefix: upload.keyPrefix ?? 'nuxt/pc',
+    glob: upload.glob,
     concurrency: upload.concurrency,
     reporter: upload.reporter,
     publish: {
@@ -38,4 +40,28 @@ export async function uploadBuildOutputToS3({
       },
     },
   })
+
+  if (!result) {
+    return
+  }
+
+  const mode = upload.publish?.options?.simulate ? 'simulation' : 'upload'
+  const summary = [
+    `[nuxt-conf] S3 ${mode} summary [${environment}]`,
+    `  Status:         ${result.status}`,
+    `  Destination:    ${result.destination}`,
+    `  Region:         ${result.region}`,
+    `  Concurrency:    ${result.concurrency}`,
+    `  Files processed: ${result.filesProcessed}`,
+    `  Duration:       ${result.durationFormatted}`,
+  ].join('\n')
+
+  logger.log('')
+  if (result.status === 'failed') {
+    logger.error(summary)
+    logger.log('')
+    throw result.error
+  }
+  logger.success(summary)
+  logger.log('')
 }

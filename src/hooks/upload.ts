@@ -31,8 +31,11 @@ export const registerUploadHook = (
       const outputDir = upload.outputDir
         ? resolve(rootDir, upload.outputDir)
         : nitro.options.output.publicDir
+      const simulate = upload.publish?.options?.simulate === true
 
-      logger.start(`[nuxt-conf] Uploading S3 static assets [${environment}]`)
+      logger.start(simulate
+        ? `[nuxt-conf] Starting S3 upload simulation [${environment}]`
+        : `[nuxt-conf] Uploading S3 static assets [${environment}]`)
 
       try {
         await uploadBuildOutputToS3({
@@ -42,10 +45,14 @@ export const registerUploadHook = (
           outputDir,
           versionFileName,
         })
-        logger.success(`[nuxt-conf] S3 static assets uploaded [${environment}]`)
+        logger.success(simulate
+          ? `[nuxt-conf] S3 upload simulation complete [${environment}]`
+          : `[nuxt-conf] S3 static assets uploaded [${environment}]`)
       }
       catch (error) {
-        logger.error('[nuxt-conf] S3 static asset upload failed:', error)
+        logger.error(simulate
+          ? '[nuxt-conf] S3 upload simulation failed:'
+          : '[nuxt-conf] S3 static asset upload failed:', error)
         throw error
       }
     })

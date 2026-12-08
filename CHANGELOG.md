@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v3.3.0
+
+[compare changes](https://github.com/yisibell/nuxt-conf/compare/v3.2.2...v3.3.0)
+
+### 🚀 Enhancements
+
+- Add upload summaries and configurable file globs ([4665606](https://github.com/yisibell/nuxt-conf/commit/4665606))
+
+### ❤️ Contributors
+
+- Wenqing <wenqing@kerrylan.com>
+
 ## v3.2.2
 
 [compare changes](https://github.com/yisibell/nuxt-conf/compare/v3.2.1...v3.2.2)

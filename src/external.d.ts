@@ -1,6 +1,6 @@
 declare module 'gulp' {
   const gulp: {
-    src(glob: string, options?: Record<string, any>): any
+    src(glob: string | string[], options?: Record<string, any>): any
   }
 
   export default gulp

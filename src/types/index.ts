@@ -6,7 +6,7 @@ export type {
   S3UploadState as NuxtConfUploadState,
 } from '../runtime/upload/types'
 
-export interface NuxtConfUploadOptions extends Pick<S3UploadOptions, 'keyPrefix' | 'concurrency' | 'reporter' | 'publish'> {
+export interface NuxtConfUploadOptions extends Pick<S3UploadOptions, 'keyPrefix' | 'glob' | 'concurrency' | 'reporter' | 'publish'> {
   /** Upload after Nitro writes its production output. Defaults to false. */
   enabled?: boolean
   /** Project-relative awspublish configuration file. */

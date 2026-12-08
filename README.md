@@ -314,6 +314,8 @@ The upload directory defaults to Nitro's `output.publicDir` (normally `.output/p
 
 S3 uploads use `nuxt-conf` and require Node.js 22 or later. `upload.concurrency` defaults to `10`. Set it to `1` to process files sequentially. The build waits for the entire upload pipeline and fails if any upload fails.
 
+The default file globs are `['**', '!**/*.map']`, which exclude source maps at any depth. Set `upload.glob` for the Nuxt hook or `glob` for `uploadToS3()` to replace the default patterns. Use `glob: '**'` to include source maps.
+
 The reporter prints all upload states by default. Use `reporter.states` to select specific states, or set `reporter: false` to disable per-file output while keeping the overall upload Loading indicator.
 
 The configuration file uses one entry per environment:
@@ -367,6 +369,14 @@ await uploadToS3({
   publish: { options: { simulate: true } },
 })
 ~~~
+
+`uploadToS3()` returns the region, bucket, destination S3 URI, concurrency,
+`filesProcessed`, `duration` in milliseconds, and `durationFormatted` in a
+minutes-and-seconds format such as `02m30s`. `filesProcessed` counts files
+that reach the end of the upload pipeline, including simulated or skipped files.
+Check `status` for `'success'` or `'failed'`. A failed result includes the original
+`error`, and a disabled environment returns `undefined`. Errors in reading the
+environment configuration or version file still reject the promise.
 
 ## Nuxt option mapping
 
@@ -427,10 +437,11 @@ Existing Nuxt values take precedence by default. Object values are merged with `
 | `upload.configFile` | `string` | `'awspublish.config.cjs'` | Project-relative S3 configuration file. |
 | `upload.outputDir` | `string` | Nitro `output.publicDir` | Override the Nuxt public build output directory. |
 | `upload.keyPrefix` | `string` | `'nuxt/pc'` | Prefix used in the generated S3 object key. |
+| `upload.glob` | `string \| string[]` | `['**', '!**/*.map']` | File patterns relative to the public output directory. |
 | `upload.concurrency` | `number` | `10` | Maximum number of concurrent file operations. Must be a positive integer. |
 | `upload.reporter` | `false \| object` | All states | Configure or disable per-file upload status output. |
 | `upload.reporter.states` | `NuxtConfUploadState[]` | All states | States printed by the upload reporter. |
-| `upload.publish.headers` | `Record<string, string>` | Built-in headers | Additional headers passed to `gulp-awspublish`. |
+| `upload.publish.headers` | `Record<string, string>` | Built-in headers | Additional headers passed to `gulp-awspublish`. Use `Cache-Control` and `x-amz-acl` to override the defaults. |
 | `upload.publish.options` | `{ force?: boolean; putOnly?: boolean; simulate?: boolean; createOnly?: boolean }` | `{ force: true }` | Upload behavior options such as `simulate` and `createOnly`. |
 | `nuxtOptions` | `Record<string, string \| NuxtConfOptionMapping>` | `{}` | Map environment values to Nuxt or module options. |
 

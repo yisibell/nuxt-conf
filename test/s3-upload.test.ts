@@ -23,7 +23,7 @@ function observeSimulatedUpload(publishError?: Error) {
     publisher.client.putObject = requestS3
 
     const publish = publisher.publish.bind(publisher)
-    publisher.publish = (headers: unknown, options: { simulate?: boolean }) => {
+    publisher.publish = (headers, options) => {
       expect(options).toMatchObject({ simulate: true })
       publishHeaders.push(headers)
       if (publishError) {

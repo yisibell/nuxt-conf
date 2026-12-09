@@ -86,6 +86,8 @@
     "@nuxt/module-builder": "^1.0.3",
     "@nuxt/schema": "3.16.0",
     "@nuxt/test-utils": "^3.15.4",
+    "@types/gulp": "^4.0.18",
+    "@types/gulp-rename": "^2.0.7",
     "@types/lodash-es": "^4.17.12",
     "changelogen": "~0.5.7",
     "cross-env": "^7.0.3",

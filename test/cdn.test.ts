@@ -88,17 +88,19 @@ describe('resolveCdnUrl', () => {
     const rootDir = mkdtempSync(join(tmpdir(), 'nuxt-conf-'))
     const config = {
       apiUrl: 'https://example.com',
+      private: 'private-by-key',
       secret: { private: true, token: 'secret-token' },
     }
 
     try {
-      writeVersionFile('fixed-version', { rootDir, config })
+      const privateKeys = new Set(['private'])
+      writeVersionFile('fixed-version', { rootDir, config, privateKeys })
       expect(JSON.parse(readFileSync(join(rootDir, 'version.json'), 'utf8'))).toEqual({
         version: 'fixed-version',
         config: { apiUrl: 'https://example.com' },
       })
 
-      writeVersionFile('fixed-version', { rootDir, config, includePrivateConfig: true })
+      writeVersionFile('fixed-version', { rootDir, config, privateKeys, includePrivateConfig: true })
       expect(JSON.parse(readFileSync(join(rootDir, 'version.json'), 'utf8'))).toEqual({
         version: 'fixed-version',
         config,

@@ -27,6 +27,7 @@ export default defineNuxtModule<NuxtConfModuleOptions>({
     configDir: 'config/env',
     envVariable: 'NUXT_APP_ENV',
     defaultEnv: 'development',
+    privateKeys: ['private'],
     injectRuntimeConfig: true,
     cdn: {
       enabled: true,
@@ -80,6 +81,7 @@ export default defineNuxtModule<NuxtConfModuleOptions>({
       sentryReleaseProject: options.sentryReleaseProject,
     })
 
+    const privateKeys = new Set(options.privateKeys || [])
     const existingRuntimeKeys = new Set(Object.keys(nuxt.options.runtimeConfig))
     // Apply derived CDN, Sentry, appConfig, and runtimeConfig values.
     injectResolvedConfig(nuxt.options, {
@@ -87,6 +89,7 @@ export default defineNuxtModule<NuxtConfModuleOptions>({
       metadata,
       sentryReleasePath: options.sentryReleasePath!,
       injectRuntimeConfig: options.injectRuntimeConfig !== false,
+      privateKeys,
     })
     const runtimeConfigKeys = Object.keys(nuxt.options.runtimeConfig)
       .filter(key => !existingRuntimeKeys.has(key))
@@ -99,6 +102,7 @@ export default defineNuxtModule<NuxtConfModuleOptions>({
         sentryRelease: metadata.sentryRelease,
         config: options.writeConfigToVersionFile ? config : undefined,
         includePrivateConfig: options.writePrivateConfigToVersionFile === true,
+        privateKeys,
       })
     }
 
@@ -114,6 +118,7 @@ export default defineNuxtModule<NuxtConfModuleOptions>({
       configTypeFile: loaded.configTypeFile,
       buildDir: nuxt.options.buildDir,
       runtimeConfigKeys,
+      privateKeys,
     })
 
     if (options.upload?.enabled) {

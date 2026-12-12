@@ -8,6 +8,7 @@ export interface RegisterConfigTypesHookOptions {
   configTypeFile?: string
   buildDir: string
   runtimeConfigKeys: readonly string[]
+  privateKeys: ReadonlySet<string>
 }
 
 /** Registers the Nuxt hook that emits generated configuration declarations. */
@@ -18,6 +19,7 @@ export const registerConfigTypesHook = (
     configTypeFile,
     buildDir,
     runtimeConfigKeys,
+    privateKeys,
   }: RegisterConfigTypesHookOptions,
 ) => {
   if (runtimeConfigKeys.length) {
@@ -60,6 +62,7 @@ export const registerConfigTypesHook = (
         buildDir,
         configTypeFile,
         runtimeConfigKeys,
+        privateKeys,
       }),
     })
   })

@@ -1,24 +1,31 @@
 <template>
-  <section class="hero-section">
+  <section
+    id="top"
+    class="hero-section"
+  >
     <div class="hero-grid" />
     <header class="topbar">
       <div class="brand-lockup">
         <span class="brand-mark">N</span>
         <span>nuxt-conf</span>
       </div>
+      <nav aria-label="Playground sections">
+        <a href="#resolved-config-heading">Configuration</a>
+        <a href="#examples">Examples</a>
+      </nav>
     </header>
 
     <div class="hero-content">
       <div class="hero-copy">
-        <p class="kicker">A CONFIGURATION LAYER FOR NUXT</p>
-        <h1>One source.<br><em>Everywhere.</em></h1>
+        <h1>Nuxt config<br><em>playground.</em></h1>
         <p class="hero-description">
-          Keep environment configuration in TypeScript and let the module connect it to
-          Nuxt's appConfig, runtimeConfig, and module options automatically.
+          Explore the configuration loaded by Nuxt and try the same examples in your local build.
         </p>
         <div class="hero-actions">
-          <span class="hero-chip">CONFIG / ENV / TS</span>
-          <span class="hero-note">No duplicated declarations</span>
+          <a
+            class="hero-chip"
+            href="#resolved-config-heading"
+          >Inspect configuration ↓</a>
         </div>
       </div>
 
@@ -30,15 +37,14 @@
         <pre><span class="syntax-key">export default</span> {
   <span class="syntax-prop">NUXT_APP_ENV</span>: <span class="syntax-string">'development'</span>,
   <span class="syntax-prop">NUXT_APP_BASE_API</span>: <span class="syntax-string">'/api'</span>,
-  <span class="syntax-prop">NUXT_APP_CDN_BASE_URL</span>:
-    <span class="syntax-string">'https://cdn.example.com/assets'</span>,
   <span class="syntax-prop">private</span>: {
-    <span class="syntax-prop">private</span>: <span class="syntax-value">true</span>,
+    <span class="syntax-prop">sentry</span>: {
+      <span class="syntax-prop">authToken</span>: <span class="syntax-string">'example-token'</span>,
+    },
   },
 }</pre>
         <div class="terminal-footer">
-          <span>loaded by nuxt-conf</span>
-          <span>● ready</span>
+          <span><code>privateKeys</code> defaults to <code>['private']</code></span>
         </div>
       </div>
     </div>

@@ -18,4 +18,11 @@ export default {
     routeCache: false,
   },
   enumKey: 'bar',
+
+  private: {
+    sentry: {
+      authToken: 'sentry auth token',
+    },
+  },
+
 } satisfies Partial<NuxtConfEnvConfig>

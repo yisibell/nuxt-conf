@@ -53,6 +53,8 @@ export interface NuxtConfModuleOptions {
   envVariable?: string
   /** Environment loaded when the selector is missing or unsupported. */
   defaultEnv?: string
+  /** Top-level keys treated as private, or false to disable key matching. Defaults to ['private']. */
+  privateKeys?: false | string[]
   /** Whether to inject the loaded configuration into Nuxt's runtimeConfig. Defaults to true. */
   injectRuntimeConfig?: boolean
   /** CDN processing is enabled automatically when NUXT_APP_CDN_BASE_URL is configured. */
@@ -64,7 +66,7 @@ export interface NuxtConfModuleOptions {
   writeVersionFile?: boolean
   /** Whether to include the resolved configuration under `config` in the version file. Defaults to false. */
   writeConfigToVersionFile?: boolean
-  /** Whether to include top-level `private: true` config entries when writing config to the version file. Defaults to false. */
+  /** Whether to include private config entries when writing config to the version file. Defaults to false. */
   writePrivateConfigToVersionFile?: boolean
   /** Version file name written to the project root. Defaults to version.json. */
   versionFileName?: string

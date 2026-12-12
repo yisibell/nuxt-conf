@@ -1,6 +1,23 @@
 # Changelog
 
 
+## v3.4.0
+
+[compare changes](https://github.com/yisibell/nuxt-conf/compare/v3.3.0...v3.4.0)
+
+### 🚀 Enhancements
+
+- Supports custom private keys ([ba2d5e2](https://github.com/yisibell/nuxt-conf/commit/ba2d5e2))
+
+### 🏡 Chore
+
+- Update types ([5a01aac](https://github.com/yisibell/nuxt-conf/commit/5a01aac))
+
+### ❤️ Contributors
+
+- Yisibell ([@yisibell](http://github.com/yisibell))
+- Wenqing <wenqing@kerrylan.com>
+
 ## v3.3.0
 
 [compare changes](https://github.com/yisibell/nuxt-conf/compare/v3.2.2...v3.3.0)

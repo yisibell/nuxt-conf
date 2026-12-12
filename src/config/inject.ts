@@ -11,6 +11,7 @@ export interface InjectResolvedConfigOptions {
   metadata: BuildMetadata
   sentryReleasePath: string
   injectRuntimeConfig: boolean
+  privateKeys: ReadonlySet<string>
 }
 
 /**
@@ -22,6 +23,7 @@ export interface InjectResolvedConfigOptions {
  * @param options.metadata Resolved build metadata.
  * @param options.sentryReleasePath Target Nuxt option path for the release.
  * @param options.injectRuntimeConfig Whether to inject the loaded config.
+ * @param options.privateKeys Top-level configuration keys treated as private.
  */
 export const injectResolvedConfig = (
   nuxtOptions: NuxtOptions,
@@ -30,6 +32,7 @@ export const injectResolvedConfig = (
     metadata,
     sentryReleasePath,
     injectRuntimeConfig,
+    privateKeys,
   }: InjectResolvedConfigOptions,
 ) => {
   if (metadata.cdn) {
@@ -48,7 +51,7 @@ export const injectResolvedConfig = (
     nuxtOptions.runtimeConfig.app.cdnURL = metadata.cdn.cdnUrl
   }
 
-  nuxtOptions.appConfig = defu(nuxtOptions.appConfig, getPublicConfig(config))
+  nuxtOptions.appConfig = defu(nuxtOptions.appConfig, getPublicConfig(config, privateKeys))
 
   if (injectRuntimeConfig) {
     nuxtOptions.runtimeConfig = defu(nuxtOptions.runtimeConfig, config)

@@ -1,36 +1,13 @@
-import { fileURLToPath } from 'node:url'
 import { defineNuxtConfig } from 'nuxt/config'
+import type { NuxtConfModuleOptions } from '../src/types'
 import { getJobConfHostName } from './config/getJobConf'
 
+const isFt = process.env.NUXT_APP_ENV === 'ft'
+
 export default defineNuxtConfig({
+  modules: ['../src/module'],
 
-  modules: [
-    [
-      '../src/module',
-      {
-        injectRuntimeConfig: true,
-        injectSentryRelease: true,
-        writeConfigToVersionFile: true,
-        writePrivateConfigToVersionFile: true,
-        nuxtOptions: {
-          proxy: 'proxy',
-          multiCache: 'multiCache',
-        },
-        upload: {
-          enabled: false,
-          publish: {
-            options: {
-              simulate: true,
-            },
-          },
-          reporter: true,
-        },
-      },
-    ],
-
-    '~/modules/print-nuxt-options',
-
-  ],
+  app: { head: { title: 'Nuxt playground' } },
 
   css: [
     '~/assets/styles/index.scss',
@@ -44,10 +21,28 @@ export default defineNuxtConfig({
     some_custom_key: 1,
   },
 
-  alias: {
-    'nuxt-conf/core': fileURLToPath(new URL('../src/runtime/core/index.ts', import.meta.url)),
-  },
-
   compatibilityDate: '2024-12-30',
 
+  conf: {
+    privateKeys: process.env.PLAYGROUND_PRIVATE_KEYS === 'false' ? false : ['serviceToken'],
+    injectRuntimeConfig: true,
+    cdn: { enabled: process.env.PLAYGROUND_CDN !== 'false' },
+    injectSentryRelease: true,
+    sentryReleaseMode: isFt ? 'cdn-version' : 'sentry-release',
+    writeConfigToVersionFile: true,
+    writePrivateConfigToVersionFile: process.env.PLAYGROUND_PRIVATE_SNAPSHOT === 'true',
+    nuxtOptions: {
+      'proxy': 'proxy',
+      'multiCache': 'multiCache',
+      'app.head.title': { from: 'pageTitle', override: true },
+    },
+    upload: {
+      enabled: isFt,
+      keyPrefix: 'nuxt/mb',
+      glob: ['**', '!**/*.map'],
+      concurrency: 4,
+      publish: { options: { simulate: true } },
+      reporter: false,
+    },
+  } satisfies NuxtConfModuleOptions,
 })

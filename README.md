@@ -28,7 +28,7 @@ Define configuration once in `config/env`, then let nuxt-conf expose it through 
 - Supports configurable Sentry releases and can inject them into `sentry.release.name`
 - Maps configuration values to Nuxt or other module options
 - Supports project-specific TypeScript types
-- Works as a standalone, publishable Nuxt module
+
 
 ## Installation
 
@@ -148,7 +148,18 @@ export default defineNuxtConfig({
 })
 ~~~
 
-A top-level object with `private: true` is excluded from `appConfig`, but remains in the root `runtimeConfig` when runtimeConfig injection is enabled. It is not moved under `runtimeConfig.public`.
+An entry is private if its top-level key is listed in `conf.privateKeys` or if its value is a plain object with `private: true`. Private entries are excluded from `appConfig` and remain in the server-side root `runtimeConfig` when runtime config injection is enabled.
+
+`privateKeys` matches exact top-level keys. Nuxt merges custom entries with the default `['private']`. An empty list leaves the default in effect. Set `privateKeys: false` to rely only on `private: true` markers.
+
+~~~ts
+export default defineNuxtConfig({
+  modules: ['nuxt-conf'],
+  conf: {
+    privateKeys: ['apiToken', 'database'],
+  },
+})
+~~~
 
 ## CDN handling
 
@@ -163,7 +174,7 @@ The version is generated with `ohash` and truncated to 10 characters. The resolv
 
 By default, the module writes the generated version to `version.json`.
 
-Set `writeConfigToVersionFile: true` to include the resolved configuration under the `config` field. By default, top-level entries marked with `private: true` are omitted. Set `writePrivateConfigToVersionFile: true` to include those entries as well.
+Set `writeConfigToVersionFile: true` to write the public configuration under the `config` field. Set `writePrivateConfigToVersionFile: true` to also include entries made private by `privateKeys` or `private: true`.
 
 Generated file:
 
@@ -423,6 +434,7 @@ Existing Nuxt values take precedence by default. Object values are merged with `
 | `configDir` | `string` | `'config/env'` | Directory containing environment files. |
 | `envVariable` | `string` | `'NUXT_APP_ENV'` | Environment variable used to select the environment. |
 | `defaultEnv` | `string` | `'development'` | Fallback environment when the selected environment is unavailable. |
+| `privateKeys` | `false \| string[]` | `['private']` | Exact top-level keys treated as private. Set to `false` to disable key matching. |
 | `injectRuntimeConfig` | `boolean` | `true` | Inject the loaded configuration into Nuxt `runtimeConfig`. |
 | `injectSentryRelease` | `boolean` | `false` | Generate and inject a Sentry release into the configured Sentry release option path. |
 | `sentryReleaseMode` | `'cdn-version' \| 'sentry-release'` | `'sentry-release'` | Select the CDN version or generated Sentry release format. |
@@ -431,7 +443,7 @@ Existing Nuxt values take precedence by default. Object values are merged with `
 | `cdn.enabled` | `boolean` | `true` | Enable or disable CDN URL processing. |
 | `writeVersionFile` | `boolean` | `true` | Write the generated version file. |
 | `writeConfigToVersionFile` | `boolean` | `false` | Include the resolved configuration under `config` in the version file. |
-| `writePrivateConfigToVersionFile` | `boolean` | `false` | Include top-level `private: true` entries when configuration output is enabled. |
+| `writePrivateConfigToVersionFile` | `boolean` | `false` | Include private entries when configuration output is enabled. |
 | `versionFileName` | `string` | `'version.json'` | Version file path relative to the project root. |
 | `upload.enabled` | `boolean` | `false` | Upload static assets after Nitro writes its production output. |
 | `upload.configFile` | `string` | `'awspublish.config.cjs'` | Project-relative S3 configuration file. |
@@ -505,13 +517,7 @@ export default {
 
 ## Playground
 
-The repository includes a complete Playground that demonstrates:
-
-- Environment file loading
-- `appConfig` and `runtimeConfig`
-- CDN URL and version generation
-- Private configuration handling
-- Nuxt option mapping
+The playground displays the resolved configuration, including CDN and Sentry identifiers, and lets you inspect browser-visible `appConfig` and `runtimeConfig`. See the [playground examples](playground/config/README.md) to try environment fallback, private keys, version snapshots and the FT upload simulation.
 
 Run it with:
 

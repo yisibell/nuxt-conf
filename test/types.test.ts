@@ -25,6 +25,29 @@ describe('generated config types', () => {
     expect(generated).not.toContain('env.development')
   })
 
+  it('filters custom private keys from the public type, including build fields', () => {
+    const generated = createConfigTypes('config/env/env.development.ts', {
+      buildDir: '.nuxt',
+      privateKeys: new Set(['apiToken', 'NUXT_APP_CDN_URL']),
+      runtimeConfigKeys: ['apiToken', 'NUXT_APP_CDN_URL'],
+    })
+
+    expect(generated).toContain('type NuxtConfPrivateKeys = "apiToken" | "NUXT_APP_CDN_URL"')
+    expect(generated).toContain('`${K}` extends NuxtConfPrivateKeys | keyof NuxtConfBuildFields ? never : K')
+    expect(generated).toContain('Omit<NuxtConfBuildFields, NuxtConfPrivateKeys>')
+    expect(generated).toContain('interface CustomAppConfig extends NuxtConfPublicConfig {}')
+    expect(generated).toContain('keyof NuxtConfRuntimeFields, "apiToken" | "NUXT_APP_CDN_URL"')
+  })
+
+  it('uses no named private keys when the list is empty', () => {
+    const generated = createConfigTypes('config/env/env.development.ts', {
+      buildDir: '.nuxt',
+      privateKeys: new Set(),
+    })
+
+    expect(generated).toContain('type NuxtConfPrivateKeys = never')
+  })
+
   it('keeps the Sentry release runtime type when runtime config injection is disabled', () => {
     const generated = createConfigTypes(
       'config/env/env.development.ts',

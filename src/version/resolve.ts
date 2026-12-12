@@ -10,6 +10,7 @@ export interface WriteVersionFileOptions {
   sentryRelease?: string
   config?: NuxtConfConfigObject<Record<string, any>>
   includePrivateConfig?: boolean
+  privateKeys?: ReadonlySet<string>
 }
 
 /**
@@ -21,7 +22,8 @@ export interface WriteVersionFileOptions {
  * @param options.versionFileName Target file path relative to `rootDir`.
  * @param options.sentryRelease Optional Sentry release to include.
  * @param options.config Optional resolved configuration to include under `config`.
- * @param options.includePrivateConfig Whether to include top-level private config entries.
+ * @param options.includePrivateConfig Whether to include private config entries.
+ * @param options.privateKeys Top-level configuration keys treated as private.
  */
 export const writeVersionFile = (
   version: string,
@@ -31,6 +33,7 @@ export const writeVersionFile = (
     sentryRelease,
     config,
     includePrivateConfig = false,
+    privateKeys,
   }: WriteVersionFileOptions,
 ) => {
   const versionPath = resolve(rootDir, versionFileName)
@@ -41,7 +44,7 @@ export const writeVersionFile = (
     JSON.stringify({
       version,
       ...(sentryRelease ? { sentryRelease } : {}),
-      ...(config ? { config: includePrivateConfig ? config : getPublicConfig(config) } : {}),
+      ...(config ? { config: includePrivateConfig ? config : getPublicConfig(config, privateKeys) } : {}),
     }),
   )
 }

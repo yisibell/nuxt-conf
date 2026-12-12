@@ -21,8 +21,8 @@ Define configuration once in `config/env`, then let nuxt-conf expose it through 
 - Loads and merges environment, default, and local configuration layers
 - Selects the environment with `NUXT_APP_ENV`
 - Falls back to the default environment when the selected file is missing
-- Injects non-private values into `appConfig`
-- Injects the complete configuration into the root `runtimeConfig` by default
+- Injects public values into `appConfig`, with private fields selected by top-level key or object marker
+- Injects the complete configuration into the server-side root `runtimeConfig` by default
 - Generates versioned CDN URLs with `ohash` and `ufo`
 - Writes build version metadata to `version.json` by default
 - Supports configurable Sentry releases and can inject them into `sentry.release.name`
@@ -76,11 +76,12 @@ export default {
   NUXT_APP_CDN_BASE_URL: 'https://cdn.example.com/assets',
 
   private: {
-    private: true,
-    token: 'server-only-token',
+    token: 'example-token',
   },
 }
 ~~~
+
+The top-level `private` field is private by default.
 
 The active file is selected with `NUXT_APP_ENV`:
 
@@ -126,7 +127,7 @@ appConfig.NUXT_APP_BASE_API
 appConfig.NUXT_APP_CDN_URL
 ~~~
 
-When `injectRuntimeConfig` is `true` (the default), the complete configuration is merged into the root `runtimeConfig`:
+When `injectRuntimeConfig` is `true` (the default), the module merges the complete configuration into the root `runtimeConfig`. Use `useRuntimeConfig()` in server code to read private fields.
 
 ~~~ts
 const runtimeConfig = useRuntimeConfig()
@@ -136,7 +137,7 @@ runtimeConfig.NUXT_APP_BASE_API
 runtimeConfig.private
 ~~~
 
-Disable this injection when the environment configuration should only be exposed through `appConfig` or used for Nuxt option mappings:
+Use this module setting to skip the merge into `runtimeConfig`.
 
 ~~~ts
 export default defineNuxtConfig({
@@ -148,9 +149,14 @@ export default defineNuxtConfig({
 })
 ~~~
 
-An entry is private if its top-level key is listed in `conf.privateKeys` or if its value is a plain object with `private: true`. Private entries are excluded from `appConfig` and remain in the server-side root `runtimeConfig` when runtime config injection is enabled.
+### Private configuration
 
-`privateKeys` matches exact top-level keys. Nuxt merges custom entries with the default `['private']`. An empty list leaves the default in effect. Set `privateKeys: false` to rely only on `private: true` markers.
+The module filters private entries from the merged environment configuration before adding it to `appConfig` or writing a public configuration snapshot. Either rule below makes an entry private. See [Version file](#version-file) for snapshot settings.
+
+- Its exact top-level key appears in `conf.privateKeys`. This applies to any value type. To hide `database.password`, list `database` to make the entire object private.
+- Its value is a plain object with `private: true`. This marker still works with `privateKeys: false`.
+
+The default list is `['private']`. Custom keys extend that list, and `[]` keeps the default. Set `privateKeys: false` to disable matching by key name.
 
 ~~~ts
 export default defineNuxtConfig({
@@ -160,6 +166,8 @@ export default defineNuxtConfig({
   },
 })
 ~~~
+
+With these settings, `apiToken`, `database`, and `private` are omitted from `appConfig`. On the server, `useRuntimeConfig()` includes them when runtime config injection is enabled. Nuxt option mappings continue to read the complete merged configuration.
 
 ## CDN handling
 
@@ -172,9 +180,11 @@ NUXT_APP_CDN_URL = 'https://cdn.example.com/assets/<version>/'
 
 The version is generated with `ohash` and truncated to 10 characters. The resolved URL is also assigned to Nuxt's `app.cdnURL`.
 
+## Version file
+
 By default, the module writes the generated version to `version.json`.
 
-Set `writeConfigToVersionFile: true` to write the public configuration under the `config` field. Set `writePrivateConfigToVersionFile: true` to also include entries made private by `privateKeys` or `private: true`.
+The file contains build metadata by default. Set `writeConfigToVersionFile: true` to add the public configuration under `config`. With snapshots enabled, set `writePrivateConfigToVersionFile: true` to include the complete configuration. Keep snapshots that include private values outside publicly served directories.
 
 Generated file:
 
@@ -434,7 +444,7 @@ Existing Nuxt values take precedence by default. Object values are merged with `
 | `configDir` | `string` | `'config/env'` | Directory containing environment files. |
 | `envVariable` | `string` | `'NUXT_APP_ENV'` | Environment variable used to select the environment. |
 | `defaultEnv` | `string` | `'development'` | Fallback environment when the selected environment is unavailable. |
-| `privateKeys` | `false \| string[]` | `['private']` | Exact top-level keys treated as private. Set to `false` to disable key matching. |
+| `privateKeys` | `false \| string[]` | `['private']` | Extends the default list of exact top-level private keys. Set to `false` to use only `private: true` markers. |
 | `injectRuntimeConfig` | `boolean` | `true` | Inject the loaded configuration into Nuxt `runtimeConfig`. |
 | `injectSentryRelease` | `boolean` | `false` | Generate and inject a Sentry release into the configured Sentry release option path. |
 | `sentryReleaseMode` | `'cdn-version' \| 'sentry-release'` | `'sentry-release'` | Select the CDN version or generated Sentry release format. |
@@ -442,8 +452,8 @@ Existing Nuxt values take precedence by default. Object values are merged with `
 | `sentryReleasePath` | `string` | `'sentry.release.name'` | Nuxt option path that receives the generated Sentry release. |
 | `cdn.enabled` | `boolean` | `true` | Enable or disable CDN URL processing. |
 | `writeVersionFile` | `boolean` | `true` | Write the generated version file. |
-| `writeConfigToVersionFile` | `boolean` | `false` | Include the resolved configuration under `config` in the version file. |
-| `writePrivateConfigToVersionFile` | `boolean` | `false` | Include private entries when configuration output is enabled. |
+| `writeConfigToVersionFile` | `boolean` | `false` | Include the public configuration under `config` in the version file. |
+| `writePrivateConfigToVersionFile` | `boolean` | `false` | Include private entries in the snapshot when `writeConfigToVersionFile` is enabled. |
 | `versionFileName` | `string` | `'version.json'` | Version file path relative to the project root. |
 | `upload.enabled` | `boolean` | `false` | Upload static assets after Nitro writes its production output. |
 | `upload.configFile` | `string` | `'awspublish.config.cjs'` | Project-relative S3 configuration file. |
@@ -466,6 +476,8 @@ The module generates Nuxt declarations for `useAppConfig()` and `useRuntimeConfi
 
 The contract file is only used by TypeScript. Configuration values still come from merging the environment files with `defu`.
 The filename `env.types.ts` is reserved for this contract. Projects that previously used `types` as an environment name should rename that environment and its files before upgrading.
+
+Declare both public and private fields in the contract. The generated `useAppConfig()` types omit fields listed in `privateKeys` and objects typed with the literal `private: true` marker. The server runtime types include private fields injected by the module.
 
 Regenerate types:
 
@@ -492,7 +504,6 @@ export interface NuxtConfEnvConfig {
   NUXT_APP_BASE_API: string
 
   private?: {
-    private: true
     token: string
   }
 }
@@ -509,8 +520,7 @@ export default {
   NUXT_APP_ENV: 'development',
   NUXT_APP_BASE_API: '/api',
   private: {
-    private: true,
-    token: 'server-only-token',
+    token: 'example-token',
   },
 } satisfies Partial<NuxtConfEnvConfig>
 ~~~

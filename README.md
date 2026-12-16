@@ -275,7 +275,7 @@ When enabled, this sets `nuxt.options.sentry.release.name` to the resolved CDN v
 
 The release source can be selected with `sentryReleaseMode`:
 
-- `sentry-release` (default): generates `project@YYYY.MM.DD+timestamp` using the build timestamp.
+- `sentry-release` (default) uses the UTC build time to generate `project@YYYY.M.D+HHmmss`, for example `project@2026.1.2+010203`.
 - `cdn-version`: uses the resolved CDN version.
 
 For `sentry-release`, the project name is read from `package.json` by default and can be overridden with `sentryReleaseProject`.

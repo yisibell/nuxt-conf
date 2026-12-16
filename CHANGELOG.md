@@ -1,6 +1,23 @@
 # Changelog
 
 
+## v3.5.0
+
+[compare changes](https://github.com/yisibell/nuxt-conf/compare/v3.4.0...v3.5.0)
+
+### 🚀 Enhancements
+
+- Use SemVer-compatible release identifiers ([a896ef6](https://github.com/yisibell/nuxt-conf/commit/a896ef6))
+
+### 🏡 Chore
+
+- Update docs ([7a121d6](https://github.com/yisibell/nuxt-conf/commit/7a121d6))
+
+### ❤️ Contributors
+
+- Wenqing <wenqing@kerrylan.com>
+- Yisibell ([@yisibell](http://github.com/yisibell))
+
 ## v3.4.0
 
 [compare changes](https://github.com/yisibell/nuxt-conf/compare/v3.3.0...v3.4.0)

@@ -10,8 +10,8 @@ describe('sentry release', () => {
     })).toBe('cdn-hash')
   })
 
-  it('creates a dated release with the build timestamp', () => {
-    const timestamp = Date.UTC(2026, 10, 12) + 123
+  it('creates a dated release with zero-padded UTC hours, minutes, and seconds', () => {
+    const timestamp = Date.UTC(2026, 10, 12, 1, 2, 3, 123)
 
     expect(formatSentryReleaseDate(timestamp)).toBe('2026.11.12')
     expect(createSentryRelease('sentry-release', {
@@ -19,6 +19,17 @@ describe('sentry release', () => {
       projectName: 'project',
       timestamp,
     }))
-      .toBe(`project@2026.11.12+${timestamp}`)
+      .toBe('project@2026.11.12+010203')
+  })
+
+  it('leaves single-digit months and days unpadded in the release version', () => {
+    const timestamp = Date.UTC(2026, 0, 2, 1, 2, 3)
+
+    expect(formatSentryReleaseDate(timestamp)).toBe('2026.1.2')
+    expect(createSentryRelease('sentry-release', {
+      cdnVersion: 'cdn-hash',
+      projectName: 'project',
+      timestamp,
+    })).toBe('project@2026.1.2+010203')
   })
 })
